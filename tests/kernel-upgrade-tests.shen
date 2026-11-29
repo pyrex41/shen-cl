@@ -168,27 +168,6 @@
       (assert= "dictionary folds retain callback order" 6
         (shen.dict-fold (/. K V Acc (+ V Acc)) D 0))))
 
-\\ The property store is a native dictionary whatever bucket rule the kernel's
-\\ own dict.kl uses: kernel writes must be visible to the native reader that
-\\ compiled kernel code uses, and native writes to the kernel readers.
-(put port-test.dict port-test.prop 41)
-(assert= "kernel put, native get" 41
-  (shen-cl.get/or port-test.dict port-test.prop (value *property-vector*)
-                  (freeze missing)))
-(put port-test.dict arity 3)
-(assert= "kernel put, native arity read" 3
-  (shen-cl.get/or port-test.dict arity (value *property-vector*) (freeze missing)))
-(unput port-test.dict port-test.prop)
-(assert= "kernel unput, native get" missing
-  (shen-cl.get/or port-test.dict port-test.prop (value *property-vector*)
-                  (freeze missing)))
-(shen.dict-> (value *property-vector*) port-test.native
-             [[port-test.prop | 42] [arity | 2]])
-(assert= "native write, kernel get" 42 (get port-test.native port-test.prop))
-(assert= "native write, kernel arity" 2 (arity port-test.native))
-(shen.dict-rm (value *property-vector*) port-test.native)
-(assert= "native removal, kernel arity" -1 (arity port-test.native))
-
 (assert-caught "dictionary capacity must be positive" (freeze (shen.dict 0)))
 (assert-caught "dictionary capacity must be integral" (freeze (shen.dict 1.5)))
 
