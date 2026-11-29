@@ -64,6 +64,10 @@ if [ "$(cat "$WORK/$KERNEL_FOLDER/VERSION")" != "$KERNEL_VERSION" ]; then
 fi
 
 DEST="$REPO_ROOT/kernel/$KERNEL_VERSION"
+# Earlier versions extracted a single kernel straight into kernel/.
+if [ -f "$REPO_ROOT/kernel/VERSION" ]; then
+  rm -rf "$REPO_ROOT/kernel"
+fi
 mkdir -p "$REPO_ROOT/kernel"
 rm -rf "$DEST"
 mv "$WORK/$KERNEL_FOLDER" "$DEST"

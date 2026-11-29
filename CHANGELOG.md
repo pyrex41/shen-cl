@@ -15,6 +15,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
   default. 43.4 remains supported: select it with `SHEN_KERNEL=43.4`. Each
   kernel is extracted into `kernel/<version>/`, and `make fetch` verifies its
   archive's SHA-256.
+- An existing checkout must run `make fetch` and `make precompile` again: the
+  build targets refuse `compiled/` output that was not precompiled for the
+  selected kernel.
 - With 43.7: namespaces gain `export`, `import` and `shadow`; long
   `let`, `do`, `@p`, `@v`, `append`, `and`, `or`, `+` and `*` forms expand in
   one pass; list patterns compile inside custom patterns; the standard library
