@@ -66,13 +66,17 @@
 
 (define build.port-initialiser
   -> (let Forms (mapcan (/. F (read-file-unprocessed
-                                (@s "kernel/klambda/" F ".kl")))
+                                (build.klambda F)))
                         (value *shen-cl-files*))
           Code [defun shen-cl.initialise-arities []
                  (build.sequence (build.arity-registrations Forms))]
        (write-string-to-file
         (@s (package-prelude) (sexp->string (compile-defun Code)) "c#10;")
         "compiled/port-init.lsp")))
+
+\\ The Makefile selects the kernel by setting *shen-cl-kernel* to its version.
+(define build.klambda
+  File -> (@s "kernel/" (value *shen-cl-kernel*) "/klambda/" File ".kl"))
 
 (define for-each
   _ [] -> true
@@ -215,19 +219,20 @@
 
 (define build
   -> (do (for-each (/. F (compile-shen-file (@s "src/" F ".shen")
-                                          (@s "kernel/klambda/" F ".kl")))
+                                          (build.klambda F)))
                    (value *shen-cl-files*))
          (for-each (/. F (compile-kl-file
                           (package-prelude)
-                          (@s "kernel/klambda/" F ".kl")
+                          (build.klambda F)
                           (@s "compiled/" F ".lsp")))
                    (value *shen-cl-files*))
          (for-each (/. F (compile-kl-file
                           (package-prelude)
-                          (@s "kernel/klambda/" F ".kl")
+                          (build.klambda F)
                           (@s "compiled/" F ".lsp")))
                    (value *shen-files*))
          (build.port-initialiser)
+         (write-string-to-file (value *shen-cl-kernel*) "compiled/kernel-version")
          done))
 
 (define write-string-to-file

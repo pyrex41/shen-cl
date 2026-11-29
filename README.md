@@ -69,11 +69,26 @@ The `Makefile` automates all build and test operations.
 
 `X` can be `clisp`, `ccl`, `ecl`, `sbcl` or it can be `all`, which will run the command for all of the preceding.
 
-`fetch` downloads the 43.7 kernel release from
+`fetch` downloads a ShenOSKernel release from
 [Shen-Language/shen-sources](https://github.com/Shen-Language/shen-sources)
-and extracts it unmodified as `kernel/`. The release and checksum are pinned
-in [scripts/fetch-kernel.sh](scripts/fetch-kernel.sh). To build offline, pass
+and extracts it unmodified as `kernel/<version>/`. To build offline, pass
 a matching release tarball: `make fetch KERNEL_ARCHIVE=path/to/kernel.tar.gz`.
+
+Kernels 43.7 (the default) and 43.4 are supported. The kernel is compiled into
+the executable; select it with `SHEN_KERNEL` for `fetch`, `precompile`,
+`build-X` and the test targets:
+
+```shell
+make fetch SHEN_KERNEL=43.4
+make precompile SHEN=path/to/shen SHEN_KERNEL=43.4
+make build-sbcl test-all SHEN_KERNEL=43.4
+```
+
+`compiled/` holds one kernel at a time, so run `precompile` again after
+switching. To add a kernel, add its version, checksum and commit to the list in
+[scripts/fetch-kernel.sh](scripts/fetch-kernel.sh) and to the CI matrix, check
+the port's overrides against the changed KLambda, and update the default in the
+Makefile and that script when it becomes the default.
 
 `precompile` is only required when bootstrapping Shen/CL from this repository;
 the source release includes the precompiled files. The `SHEN` variable must
