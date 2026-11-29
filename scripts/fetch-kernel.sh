@@ -10,11 +10,11 @@
 # verified.
 set -euo pipefail
 
-# Community ShenOSKernel 43.4 (Shen-Language/shen-sources release shen-43.4,
-# commit f34b307b490880eedcfe1f5e5d3cc24ca3d2602e), unmodified.
-KERNEL_VERSION="43.4"
+# Community ShenOSKernel 43.7 (Shen-Language/shen-sources release shen-43.7,
+# commit 7b1d1305a4acab575cffda344c6048b14b0e37c7), unmodified.
+KERNEL_VERSION="43.7"
 KERNEL_TAG="shen-${KERNEL_VERSION}"
-KERNEL_SHA256="15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756"
+KERNEL_SHA256="55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487"
 KERNEL_FOLDER="ShenOSKernel-${KERNEL_VERSION}"
 KERNEL_ARCHIVE="${KERNEL_FOLDER}.tar.gz"
 KERNEL_URL="https://github.com/Shen-Language/shen-sources/releases/download/${KERNEL_TAG}/${KERNEL_ARCHIVE}"
