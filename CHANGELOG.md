@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 - Every standard library export is now a system function, including `to`,
   `stop`, `done`, `array`, `errout`, `nthhd` and `=r`, so unqualified programs
   can no longer define these names.
+- The Nix shell on Apple Silicon builds SBCL with the generational GC. The
+  mark-region GC that nixpkgs selects there can crash while saving the image.
 
 ## [3.3.0] - 2026-11-09
 

@@ -5,7 +5,14 @@
     let
       systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ];
       each = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      tools = pkgs: [ pkgs.sbcl pkgs.clisp pkgs.ecl pkgs.gnumake pkgs.git pkgs.curl pkgs.gnutar pkgs.gzip ];
+      # On aarch64-darwin, nixpkgs builds SBCL with the mark-region GC, whose
+      # final compaction in save-lisp-and-die fails heap verification on this
+      # build. Use the default generational GC there (built from source).
+      sbcl = pkgs:
+        if pkgs.stdenv.hostPlatform.system == "aarch64-darwin"
+        then pkgs.sbcl.overrideAttrs (_: { markRegionGC = false; doCheck = false; })
+        else pkgs.sbcl;
+      tools = pkgs: [ (sbcl pkgs) pkgs.clisp pkgs.ecl pkgs.gnumake pkgs.git pkgs.curl pkgs.gnutar pkgs.gzip ];
     in {
       packages = each (pkgs: {
         toolchain = pkgs.buildEnv { name = "shen-cl-toolchain"; paths = tools pkgs; };
