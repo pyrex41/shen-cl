@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 - Kernel: community ShenOSKernel 43.7 (Shen-Language/shen-sources release
   `shen-43.7`, commit `7b1d1305a4acab575cffda344c6048b14b0e37c7`) is now the
-  default. 43.4 is also supported: select it with `SHEN_KERNEL=43.4`. Each
+  default. 43.4 and 43.1 are also supported: select one with `SHEN_KERNEL`. Each
   kernel is extracted into `kernel/<version>/`, and `make fetch` verifies its
   archive's SHA-256.
 - An existing checkout must run `make fetch` and `make precompile` again: the

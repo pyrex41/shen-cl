@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kernel: ['43.7', '43.4']
+        kernel: ['43.7', '43.4', '43.1']
     env:
       SHEN_KERNEL: ${{ matrix.kernel }}
     steps:

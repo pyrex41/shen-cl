@@ -74,7 +74,7 @@ The `Makefile` automates all build and test operations.
 and extracts it unmodified as `kernel/<version>/`. To build offline, pass
 a matching release tarball: `make fetch KERNEL_ARCHIVE=path/to/kernel.tar.gz`.
 
-Kernels 43.7 (the default) and 43.4 are supported. The kernel is compiled into
+Kernels 43.7 (the default), 43.4 and 43.1 are supported. The kernel is compiled into
 the executable; select it with `SHEN_KERNEL` for `fetch`, `precompile`,
 `build-X` and the test targets:
 
