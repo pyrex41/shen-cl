@@ -10,6 +10,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ### Fixed
 
+- SBCL: build with a 64MB control stack and a 4GB heap instead of SBCL's
+  2MB and 1GB defaults, so deep non-tail recursion, deep typechecks and
+  large list literals no longer abort with an uncatchable
+  `Control stack exhausted`. The binary accepts `--control-stack-size` and
+  `--dynamic-space-size` to override both. On Windows the larger stack does
+  not take effect yet.
 - Raise a catchable error when an explicit `cond` has no matching clause.
   Reported by @pyrex41.
 - Restrict quoted-data identity comparisons to symbols and the empty list;
