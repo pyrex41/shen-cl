@@ -73,7 +73,11 @@ endif
 # Set shared variables
 #
 
-KernelVersion=43.4
+# Kernel to build on; scripts/fetch-kernel.sh lists the supported versions.
+SHEN_KERNEL ?= 43.7
+export SHEN_KERNEL
+KernelVersion=$(SHEN_KERNEL)
+KernelDir=kernel/$(KernelVersion)
 
 UrlRoot=https://github.com/Shen-Language/shen-sources/releases/download
 KernelTag=shen-$(KernelVersion)
@@ -92,7 +96,7 @@ RunCCL=$(ShenCCL)
 RunECL=$(ShenECL)
 RunSBCL=$(ShenSBCL)
 
-Tests=eval -e "(cd \"kernel/tests\")" -l runme.shen
+Tests=eval -e "(cd \"$(KernelDir)/tests\")" -l runme.shen
 
 ReleaseArchiveName=shen-cl-$(GitVersion)-$(OSName)-prebuilt$(ArchiveSuffix)
 SourceReleaseName=shen-cl-$(GitVersion)-sources
@@ -124,7 +128,23 @@ run: run-sbcl
 # Dependency retrieval
 #
 
-# Fetch the configured kernel release, unmodified, into `kernel/`.
+# Stop on an unsupported SHEN_KERNEL, and on compiled/ output that was
+# precompiled for another kernel.
+.PHONY: check-kernel
+check-kernel:
+ifneq ($(OSName),windows)
+	@scripts/fetch-kernel.sh --check
+endif
+
+.PHONY: check-compiled
+check-compiled: check-kernel
+ifneq ($(OSName),windows)
+	@test "$$(cat compiled/kernel-version 2>/dev/null)" = "$(SHEN_KERNEL)" || { \
+	  echo "compiled/ is not precompiled for kernel $(SHEN_KERNEL); run make precompile SHEN_KERNEL=$(SHEN_KERNEL)" >&2; \
+	  exit 1; }
+endif
+
+# Fetch the selected kernel release, unmodified, into `kernel/<version>/`.
 # Pass KERNEL_ARCHIVE=path/to/kernel.tar.gz to use a local release tarball.
 .PHONY: fetch
 fetch:
@@ -133,8 +153,9 @@ ifeq ($(OSName),windows)
 	       Invoke-WebRequest -Uri $(KernelArchiveUrl) -OutFile $(KernelArchiveName)"
 	$(PS) "Expand-Archive $(KernelArchiveName) -DestinationPath ."
 	$(PS) "if (Test-Path $(KernelArchiveName)) { Remove-Item $(KernelArchiveName) -Force -ErrorAction Ignore }"
-	$(PS) "if (Test-Path kernel) { Remove-Item kernel -Recurse -Force -ErrorAction Ignore }"
-	$(PS) "Rename-Item $(KernelFolderName) kernel -ErrorAction Ignore"
+	$(PS) "New-Item -Path kernel -Force -ItemType Directory"
+	$(PS) "if (Test-Path $(KernelDir)) { Remove-Item $(KernelDir) -Recurse -Force -ErrorAction Ignore }"
+	$(PS) "Move-Item $(KernelFolderName) $(KernelDir)"
 else
 	scripts/fetch-kernel.sh $(KERNEL_ARCHIVE)
 endif
@@ -144,13 +165,14 @@ endif
 #
 
 .PHONY: precompile
-precompile:
+precompile: check-kernel
 ifndef SHEN
 	$(info Usage: make precompile SHEN=path/to/shen.exe)
 	$(error SHEN variable is not defined)
 else
 	mkdir -p compiled
-	$(SHEN) eval -l scripts/build.shen -e "(build)"
+	rm -f compiled/kernel-version
+	$(SHEN) eval -e "(set *shen-cl-kernel* \"$(SHEN_KERNEL)\")" -l scripts/build.shen -e "(build)"
 endif
 
 #
@@ -158,19 +180,19 @@ endif
 #
 
 .PHONY: build-clisp
-build-clisp:
+build-clisp: check-compiled
 	$(CLISP) -i boot.lsp
 
 .PHONY: build-ccl
-build-ccl:
+build-ccl: check-compiled
 	$(CCL) -l boot.lsp
 
 .PHONY: build-ecl
-build-ecl:
+build-ecl: check-compiled
 	$(ECL) -norc -load boot.lsp
 
 .PHONY: build-sbcl
-build-sbcl:
+build-sbcl: check-compiled
 	$(SBCL) --control-stack-size $(SbclControlStack) --dynamic-space-size $(SbclDynamicSpace) --non-interactive --load boot.lsp
 
 #
@@ -235,7 +257,7 @@ test-accessors:
 
 .PHONY: test-extensions
 test-extensions:
-	$(RunSBCL) eval -e '(cd "kernel/")' -l tests/extensions/runme.shen
+	$(RunSBCL) eval -e '(cd "$(KernelDir)/")' -l tests/extensions/runme.shen
 
 .PHONY: test-sha256
 test-sha256:

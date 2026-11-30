@@ -1,20 +1,34 @@
 #!/usr/bin/env bash
 #
-# Fetch the pinned Shen-Language/shen-sources kernel release, verify its
-# SHA-256, and extract it unmodified into `kernel/`.
+# Fetch a supported Shen-Language/shen-sources kernel release, verify its
+# SHA-256, and extract it unmodified.
 #
 # USAGE
-#   scripts/fetch-kernel.sh [kernel.tar.gz]
-# With no argument the archive is downloaded from the GitHub release. Pass a
-# local copy of the release tarball to build offline; its hash is still
-# verified.
+#   [SHEN_KERNEL=<version>] scripts/fetch-kernel.sh [kernel.tar.gz]
+#   [SHEN_KERNEL=<version>] scripts/fetch-kernel.sh --check
+# The kernel is extracted into `kernel/<version>/`. With no argument the
+# archive is downloaded from the GitHub release. Pass a local copy of the
+# release tarball to build offline; its hash is still verified. --check only
+# verifies that the version is supported.
 set -euo pipefail
 
-# Community ShenOSKernel 43.4 (Shen-Language/shen-sources release shen-43.4,
-# commit f34b307b490880eedcfe1f5e5d3cc24ca3d2602e), unmodified.
-KERNEL_VERSION="43.4"
+# Supported community ShenOSKernel releases (Shen-Language/shen-sources tag
+# shen-<version>), unmodified: version, archive SHA-256, release commit.
+# The default is SHEN_KERNEL in the Makefile.
+KERNELS="
+43.7 55911dd95b719aa0eaeff8fbd926fcbbb9cfafab04dc01f6e283750b9461e487 7b1d1305a4acab575cffda344c6048b14b0e37c7
+43.4 15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756 f34b307b490880eedcfe1f5e5d3cc24ca3d2602e
+"
+KERNEL_VERSION="${SHEN_KERNEL:-43.7}"
+KERNEL_SHA256="$(echo "$KERNELS" | awk -v v="$KERNEL_VERSION" '$1 == v {print $2}')"
+if [ -z "$KERNEL_SHA256" ]; then
+  echo "ERROR: unsupported SHEN_KERNEL '${KERNEL_VERSION}'; supported: $(echo "$KERNELS" | awk 'NF {printf "%s ", $1}')" >&2
+  exit 1
+fi
+if [ "${1:-}" = "--check" ]; then
+  exit 0
+fi
 KERNEL_TAG="shen-${KERNEL_VERSION}"
-KERNEL_SHA256="15e7972e6bf0cd65d37c2eba85750b8839d2dbadda41027eae0c88e5017a2756"
 KERNEL_FOLDER="ShenOSKernel-${KERNEL_VERSION}"
 KERNEL_ARCHIVE="${KERNEL_FOLDER}.tar.gz"
 KERNEL_URL="https://github.com/Shen-Language/shen-sources/releases/download/${KERNEL_TAG}/${KERNEL_ARCHIVE}"
@@ -49,7 +63,13 @@ if [ "$(cat "$WORK/$KERNEL_FOLDER/VERSION")" != "$KERNEL_VERSION" ]; then
   exit 1
 fi
 
-rm -rf "$REPO_ROOT/kernel"
-mv "$WORK/$KERNEL_FOLDER" "$REPO_ROOT/kernel"
-echo "Kernel ${KERNEL_VERSION} extracted to ${REPO_ROOT}/kernel"
+DEST="$REPO_ROOT/kernel/$KERNEL_VERSION"
+# Earlier versions extracted a single kernel straight into kernel/.
+if [ -f "$REPO_ROOT/kernel/VERSION" ]; then
+  rm -rf "$REPO_ROOT/kernel"
+fi
+mkdir -p "$REPO_ROOT/kernel"
+rm -rf "$DEST"
+mv "$WORK/$KERNEL_FOLDER" "$DEST"
+echo "Kernel ${KERNEL_VERSION} extracted to ${DEST}"
 echo "Next: make precompile SHEN=<working-shen> && make build-sbcl"
