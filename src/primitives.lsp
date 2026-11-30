@@ -30,7 +30,7 @@
 (defvar |*sterror*| *error-output*)
 
 (defvar |*language*| "Common Lisp")
-(defvar |*port*| "3.3.0")
+(defvar |*port*| "3.4.0")
 (defvar |*porters*| "Mark Tarver, Robert Koeninger and Bruno Deferrari")
 
 #+clisp

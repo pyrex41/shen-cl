@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-11-30
+
 ### Changed
 
 - Kernel: community ShenOSKernel 43.7 (Shen-Language/shen-sources release
@@ -317,7 +319,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 - Cleaned up `backend.lsp`, as `backend.shen` was removed.
 - Expanded README.
 
-[Unreleased]: https://github.com/pyrex41/shen-cl/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/pyrex41/shen-cl/compare/v3.4.0...HEAD
+[3.4.0]: https://github.com/pyrex41/shen-cl/compare/v3.3.0...v3.4.0
 [3.3.0]: https://github.com/pyrex41/shen-cl/compare/v3.2.1...v3.3.0
 [3.2.1]: https://github.com/pyrex41/shen-cl/compare/v3.0.4...v3.2.1
 [3.2.0]: https://github.com/Shen-Language/shen-cl/compare/v3.1.0...v3.2.0
