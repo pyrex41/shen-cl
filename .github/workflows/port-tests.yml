@@ -20,8 +20,14 @@ env:
 
 jobs:
   port-tests:
-    name: Port tests (SBCL)
+    name: Port tests (SBCL, kernel ${{ matrix.kernel }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        kernel: ['43.7', '43.4']
+    env:
+      SHEN_KERNEL: ${{ matrix.kernel }}
     steps:
       - uses: actions/checkout@v4
 

@@ -8,6 +8,24 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+
+- Kernel: community ShenOSKernel 43.7 (Shen-Language/shen-sources release
+  `shen-43.7`, commit `7b1d1305a4acab575cffda344c6048b14b0e37c7`) is now the
+  default. 43.4 is also supported: select it with `SHEN_KERNEL=43.4`. Each
+  kernel is extracted into `kernel/<version>/`, and `make fetch` verifies its
+  archive's SHA-256.
+- An existing checkout must run `make fetch` and `make precompile` again: the
+  build targets refuse `compiled/` output that was not precompiled for the
+  selected kernel.
+- With 43.7: namespaces gain `export`, `import` and `shadow`; long
+  `let`, `do`, `@p`, `@v`, `append`, `and`, `or`, `+` and `*` forms expand in
+  one pass; list patterns compile inside custom patterns; the standard library
+  adds `read-data` and `eval-data`.
+- With 43.7, every standard library export is a system function, including `to`,
+  `stop`, `done`, `array`, `errout`, `nthhd` and `=r`, so unqualified programs
+  can no longer define these names.
+
 ### Fixed
 
 - The standard library's `delete-file` resolves its path against the directory
